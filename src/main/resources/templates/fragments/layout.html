@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" th:fragment="master(titre, contenu)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titre}">Projet SIG</title>
+    
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <link rel="stylesheet" th:href="@{/lib/leaflet.css}">
+    <script th:src="@{/lib/leaflet.js}"></script>
+    </head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <a class="brand" th:href="@{/}">GéoRestau</a>
+
+            <div class="nav-menu">
+                <a th:href="@{/}">Accueil</a>
+                <a href="/#recherche">Recherche</a>
+                <a th:if="${session.appUser != null and session.appUser == 'admin'}" th:href="@{/admin/statistiques}">Administration</a>
+            </div>
+
+            <div class="nav-actions">
+                <span th:if="${session.appUser != null}" class="nav-user" th:text="${session.appUser}"></span>
+                <a th:if="${session.appUser == null}" th:href="@{/login}" class="nav-link nav-link--ghost">Connexion</a>
+                <a th:if="${session.appUser != null}" th:href="@{/logout}" class="nav-link nav-link--ghost">Déconnexion</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="app-container">
+        <div th:replace="${contenu}"></div>
+    </main>
+
+</body>
+</html>

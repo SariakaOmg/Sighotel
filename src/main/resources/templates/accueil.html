@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr" th:replace="~{fragments/layout :: master('Recherche Proximité', ~{::section})}">
+<body>
+
+    <section class="card search-section" id="recherche">
+        <h2>Recherche à proximité</h2>
+        <form id="searchForm" action="/recherche" method="GET">
+            
+            <div class="input-group auto-detect">
+                <button type="button" id="btn-locate" class="btn-secondary">📍 Repérer ma position</button>
+                
+                <input type="text" id="user-locationLatitude-display" placeholder="Latitude non définie" >
+                <input type="text" id="user-locationLongitude-display" placeholder="Longitude non définie" >
+
+                <input type="hidden" id="lat" name="latitude" required>
+                <input type="hidden" id="lng" name="longitude" required>
+            </div>
+
+            <div class="input-group">
+                <label for="type">Type d'établissement</label>
+                <select id="type" name="type" required>
+                    <option value="hotel">Hôtel</option>
+                    <option value="restaurant">Restaurant</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="classement">Classement</label>
+                <select id="classement" name="classement" required>
+                    <option value="2">2 Étoiles</option>
+                    <option value="3">3 Étoiles</option>
+                    <option value="4">4 Étoiles</option>
+                    <option value="5">5 Étoiles</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary">Valider la recherche</button>
+        </form>
+
+        <script>
+            document.getElementById('btn-locate').addEventListener('click', () => {
+                const displayInputLongitude = document.getElementById('user-locationLongitude-display');
+                const displayInputLatitude = document.getElementById('user-locationLatitude-display');
+                const latInput = document.getElementById('lat');
+                const lngInput = document.getElementById('lng');
+
+                displayInputLatitude.value = "Recherche latitude en cours...";
+                displayInputLongitude.value = "Recherche longitude en cours...";
+
+                if ("geolocation" in navigator) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            latInput.value = position.coords.latitude;
+                            lngInput.value = position.coords.longitude;
+                            // Afficher uniquement la valeur numérique (4 décimales)
+                            displayInputLongitude.value = position.coords.longitude.toFixed(4);
+                            displayInputLatitude.value = position.coords.latitude.toFixed(4);
+                        },
+                        (error) => {
+                            displayInputLongitude.value = "Erreur. Autorisez l'accès GPS.";
+                            displayInputLatitude.value = "Erreur. Autorisez l'accès GPS.";
+
+                            console.error("Erreur Géo:", error);
+                        },
+                        { enableHighAccuracy: true }
+                    );
+                } else {
+                    displayInputLongitude.value = "API Geolocation non supportée.";
+                    displayInputLatitude.value = "API Geolocation non supportée.";
+                }
+            });
+
+          //const form = document.getElementById('searchForm');
+//
+          //  form.addEventListener('submit', (event) => {
+          //      event.preventDefault(); // Empêche le rechargement brut de la page
+//
+          //      const latInput = document.getElementById('lat');
+          //      const lngInput = document.getElementById('lng');
+          //      const form = document.getElementById('searchForm');
+          //      const btnLocate = document.getElementById('btn-locate');
+          //      
+          //      const latValue = latInput.value.trim();
+          //      const lngValue = lngInput.value.trim();
+//
+          //      if (!latValue || !lngValue) {
+          //          alert("Veuillez d'abord cliquer sur 'Repérer ma position' pour activer la recherche.");
+          //          const btnLocate = document.getElementById('btn-locate');
+          //          btnLocate.style.outline = "2px solid red";
+          //          setTimeout(() => btnLocate.style.outline = "none", 3000);
+          //          return;
+          //      }
+//
+          //      // Création de l'objet XHR
+          //      const xhr = new XMLHttpRequest();
+          //      
+          //      // Configuration de la requête POST vers l'action du formulaire (/recherche)
+          //      xhr.open('POST', form.action, true);
+//
+          //      xhr.onload = function () {
+          //          if (xhr.status >= 200 && xhr.status < 300) {
+          //              // Si le serveur a répondu par une redirection (ex: vers /login via Spring Redirect)
+          //              if (xhr.responseURL && xhr.responseURL !== window.location.href && !xhr.responseURL.includes('/recherche')) {
+          //                  window.location.href = xhr.responseURL;
+          //              } else {
+          //                  // Injecte le code HTML de la vue "resultats" reçue dans la page
+          //                  document.body.innerHTML = xhr.responseText;
+          //                  
+          //                  // TRÈS IMPORTANT : Réinitialise manuellement les scripts Leaflet
+          //                  // car innerHTML n'exécute pas automatiquement les balises <script> injectées.
+          //                  const scripts = document.body.getElementsByTagName('script');
+          //                  for (let i = 0; i < scripts.length; i++) {
+          //                      eval(scripts[i].innerText);
+          //                  }
+          //              }
+          //          } else {
+          //              console.error("Erreur serveur :", xhr.statusText);
+          //              alert("Une erreur est survenue lors de la recherche.");
+          //          }
+          //      };
+//
+          //      xhr.onerror = function () {
+          //          console.error("Erreur réseau XHR.");
+          //          alert("Impossible de joindre le serveur.");
+          //      };
+//
+          //      // Conversion des données du formulaire pour un envoi standardisé application/x-www-form-urlencoded
+          //      const formData = new FormData(form);
+          //      const urlEncodedData = new URLSearchParams(formData).toString();
+//
+          //      // Définition du Header requis pour que Spring Boot intercepte les @RequestParam en POST
+          //      xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+          //      
+          //      // Envoi des paramètres
+          //      xhr.send(urlEncodedData);
+          //  });
+//
+
+            // Avant l'envoi du formulaire, recopier les valeurs visibles dans les champs cachés
+            document.getElementById('searchForm').addEventListener('submit', (event) => {
+                const displayLat = document.getElementById('user-locationLatitude-display').value.trim();
+                const displayLng = document.getElementById('user-locationLongitude-display').value.trim();
+                const latInput = document.getElementById('lat');
+                const lngInput = document.getElementById('lng');
+
+                // Extraire uniquement la première valeur numérique trouvée (sécurité si le champ contient du texte)
+                const numMatchLat = displayLat.match(/-?\d+(?:\.\d+)?/);
+                const numMatchLng = displayLng.match(/-?\d+(?:\.\d+)?/);
+                const latVal = numMatchLat ? numMatchLat[0] : displayLat;
+                const lngVal = numMatchLng ? numMatchLng[0] : displayLng;
+
+                if (latVal) {
+                    latInput.value = latVal;
+                }
+                if (lngVal) {
+                    lngInput.value = lngVal;
+                }
+                // Laisser le navigateur gérer la validation et l'envoi
+            });
+
+        </script>
+    </section>
+
+</body>
+</html>

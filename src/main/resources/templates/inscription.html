@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" th:replace="~{fragments/layout :: master('Inscription', ~{::section})}">
+<body>
+
+    <section class="card auth-section">
+        <h2>Inscription</h2>
+        <p>Créez un compte pour enregistrer votre session de navigation.</p>
+        <p th:if="${signupError != null}" th:text="${signupError}" style="color: #c00;"></p>
+        <form action="/inscription" method="POST">
+            <div class="input-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn-primary">Créer le compte</button>
+        </form>
+        <p style="margin-top: 16px;">
+            Déjà inscrit ? <a th:href="@{/login}">Retour à la connexion</a>
+        </p>
+    </section>
+
+</body>
+</html>

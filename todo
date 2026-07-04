@@ -1,0 +1,23 @@
+choses à améliorer
+- but de l'application :
+permet à l'utilisateur de reperer les Hotels/restaurant grace à l'application 
+application mobile:
+
+A faire 
+- modele template
+- Creer une page login/inscription (session)
+
+- accueil: formulaire session
+            -Ma position reperer automatiquement
+            -type : hotel ou restaurant 
+              -classement 2 à 5 
+
+      boutton valider
+
+- resultat : liste de hotel/restaurantsle plus proches avec les criteres du  client
+              Nom - Classement - distance en metre  
+          
+reste à faire : 
+- barre de recherche pour la position
+- moyen de saisir un longitude et latitude : ok
+- lorsque je touche un localisation son itineraire apparait : 

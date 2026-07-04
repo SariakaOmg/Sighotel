@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" th:replace="~{fragments/layout :: master('Gestion des données', ~{::section})}">
+<body>
+	<section class="card">
+		<h2>Gestion des données</h2>
+		<p>Cette zone est réservée à l'administrateur pour réimporter les données.</p>
+		<p><a th:href="@{/admin}">Retour au tableau de bord admin</a></p>
+	</section>
+
+	<section class="card" style="margin-top:16px;">
+		<div class="card">
+			<h3>Fokontany</h3>
+			<p>Vide puis réimporte les fokontany depuis <code>data/quartiers.geojson</code>.</p>
+			<button class="btn btn-warning" id="reloadFoko">🔄 Actualiser les fokontany</button>
+		</div>
+
+		<div class="card">
+			<h3>Établissements</h3>
+			<p>Vide puis réimporte les établissements depuis <code>data/etablissements.csv</code>.</p>
+			<button class="btn btn-warning" id="reloadEtab">🔄 Actualiser les établissements</button>
+		</div>
+
+		<div class="card">
+			<h3>Réimportation complète</h3>
+			<p>Vide puis réimporte les fokontany <strong>et</strong> les établissements.</p>
+			<button class="btn btn-success" id="reload">🔄 Réimporter toutes les données</button>
+		</div>
+
+		<div id="status"></div>
+		<div id="loading">Opération en cours…</div>
+	</section>
+
+	<script>
+		const statusEl = document.getElementById('status');
+		const loadingEl = document.getElementById('loading');
+
+		function showStatus(msg, ok) {
+		  statusEl.textContent = msg;
+		  statusEl.className = ok ? 'ok' : 'err';
+		  loadingEl.classList.remove('visible');
+		}
+
+		function post(url, btn) {
+		  btn.disabled = true;
+		  loadingEl.classList.add('visible');
+		  statusEl.style.display = 'none';
+		  fetch(url, { method: 'POST' })
+		    .then(r => r.json())
+		    .then(data => {
+		      showStatus(data.message || 'OK', data.status === 'ok');
+		      btn.disabled = false;
+		    })
+		    .catch(err => {
+		      showStatus('Erreur : ' + err.message, false);
+		      btn.disabled = false;
+		    });
+		}
+
+		document.getElementById('reloadFoko').addEventListener('click', function() {
+		  post('/api/manage/reload/fokontany', this);
+		});
+		document.getElementById('reloadEtab').addEventListener('click', function() {
+		  post('/api/manage/reload/etablissement', this);
+		});
+		document.getElementById('reload').addEventListener('click', function() {
+		  post('/api/manage/reload', this);
+		});
+	</script>
+
+</body>
+</html>

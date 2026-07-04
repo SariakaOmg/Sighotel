@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr" th:replace="~{fragments/layout :: master('Statistiques', ~{::section})}">
+<body>
+	<section class="card">
+		<h2>Statistiques</h2>
+		<p>Vue de synthèse des établissements et des fokontany.</p>
+		<p><a th:href="@{/admin}">Retour au tableau de bord admin</a></p>
+	</section>
+
+	<section class="card" style="margin-top:16px;">
+		<div class="cards" id="summaryCards"></div>
+		<div class="charts" style="margin-top:24px; display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+			<div class="chart-box"><h3>Répartition par type</h3><canvas id="typeChart"></canvas></div>
+			<div class="chart-box"><h3>Top 15 fokontany</h3><canvas id="fokoChart"></canvas></div>
+			<div class="chart-box" style="grid-column:1 / -1;"><h3>Répartition des notes</h3><canvas id="noteChart"></canvas></div>
+		</div>
+	</section>
+
+	<script th:src="@{/lib/chart.umd.min.js}"></script>
+	<script>
+		async function loadStats() {
+		  const [summary, byType, byFoko] = await Promise.all([
+		    fetch('/api/stats/summary').then(r => r.json()),
+		    fetch('/api/stats/by-type').then(r => r.json()),
+		    fetch('/api/stats/by-fokontany').then(r => r.json())
+		  ]);
+
+		  document.getElementById('summaryCards').innerHTML = `
+		    <div class="card"><div class="num">${summary.total}</div><div class="label">Établissements</div></div>
+		    <div class="card"><div class="num">${summary.restaurants}</div><div class="label">Restaurants</div></div>
+		    <div class="card"><div class="num">${summary.hotels}</div><div class="label">Hôtels</div></div>
+		    <div class="card"><div class="num">${summary.avgNote}</div><div class="label">Note moyenne</div></div>
+		    <div class="card"><div class="num">${summary.fokontanyCount}</div><div class="label">Fokontany</div></div>
+		  `;
+
+		  new Chart(document.getElementById('typeChart'), {
+		    type: 'pie',
+		    data: {
+		      labels: ['Restaurants', 'Hôtels'],
+		      datasets: [{
+		        data: [summary.restaurants, summary.hotels],
+		        backgroundColor: ['#e74c3c', '#3498db'],
+		        borderWidth: 0
+		      }]
+		    },
+		    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+		  });
+
+		  const top15 = byFoko.filter(f => f.count > 0).slice(0, 15);
+		  new Chart(document.getElementById('fokoChart'), {
+		    type: 'bar',
+		    data: {
+		      labels: top15.map(f => f.nom.length > 20 ? f.nom.substring(0, 18) + '…' : f.nom),
+		      datasets: [{
+		        label: 'Établissements',
+		        data: top15.map(f => f.count),
+		        backgroundColor: '#3388ff',
+		        borderRadius: 4
+		      }]
+		    },
+		    options: {
+		      responsive: true,
+		      indexAxis: 'y',
+		      plugins: { legend: { display: false } },
+		      scales: { x: { ticks: { stepSize: 1 } } }
+		    }
+		  });
+
+		  const allEts = await fetch('/api/etablissements').then(r => r.json());
+		  const bins = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+		  allEts.forEach(e => {
+		    const r = Math.round(e.note);
+		    bins[r] = (bins[r] || 0) + 1;
+		  });
+		  new Chart(document.getElementById('noteChart'), {
+		    type: 'bar',
+		    data: {
+		      labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+		      datasets: [{
+		        label: 'Nombre',
+		        data: [bins['1'], bins['2'], bins['3'], bins['4'], bins['5']],
+		        backgroundColor: ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#27ae60'],
+		        borderRadius: 4
+		      }]
+		    },
+		    options: {
+		      responsive: true,
+		      plugins: { legend: { display: false } },
+		      scales: { y: { ticks: { stepSize: 1 } } }
+		    }
+		  });
+	}
+	loadStats();
+	</script>
+
+</body>
+</html>

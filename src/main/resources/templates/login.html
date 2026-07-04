@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" th:replace="~{fragments/layout :: master('Connexion', ~{::section})}">
+<body>
+
+    <section class="card auth-section">
+        <h2>Connexion</h2>
+        <p>Connectez-vous avec un compte existant ou créez-en un nouveau.</p>
+        <p th:if="${loginError != null}" th:text="${loginError}" style="color: #c00;"></p>
+        <form action="/login" method="POST">
+            <div class="input-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn-primary">Se connecter</button>
+        </form>
+        <p style="margin-top: 16px;">
+            Pas encore de compte ? <a th:href="@{/inscription}">Créer un compte</a>
+        </p>
+    </section>
+
+</body>
+</html>
